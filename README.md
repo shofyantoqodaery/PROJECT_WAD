@@ -13,7 +13,7 @@ Repositori tugas dan latihan pengembangan aplikasi web (**WAD**) milik **Shofyan
 
 ## Riwayat & Alur Pengerjaan Singkat
 
-1. **Dasar Layout & Tailwind CSS:** Penyusunan halaman awal (`index.html`, `style.css`, konfigurasi paket di `package.json` dan `package-lock.json`, serta `.gitignore`)[cite: 1].
+1. **Dasar Layout & Tailwind CSS:** Penyusunan halaman awal (`index.html`, `style.css`, konfigurasi paket di `package.json` dan `package-lock.json`, serta `.gitignore`).
 2. **Pengembangan Lanjutan TutorHub:** Penambahan folder `project-lanjutan-tutorhub` melalui *branch* `shofyantoqodaery/add-tutorhub` dan *merge pull request* `#2` ke *branch* `main` (total 7 *commits* di repositori).
 
 ## Cara Menjalankan Proyek
