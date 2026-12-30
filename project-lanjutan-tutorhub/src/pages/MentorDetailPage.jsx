@@ -1,62 +1,70 @@
-import { useParams, Link } from "react-router-dom";
+import { ArrowLeftIcon, StarIcon } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import MentorAvatar from "@/components/MentorAvatar";
+import SaveButton from "@/components/SaveButton";
+import { ErrorMessage, LoadingMessage } from "@/components/StatusMessage";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useFetch } from "@/hooks/useFetch";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { formatRupiah } from "@/lib/format";
 
-const formatRupiah = (num) => "Rp " + num.toLocaleString("id-ID");
-
-export default function MentorDetailPage({ tutors, onToggleSave }) {
+export default function MentorDetailPage({ isSaved, onToggleSave }) {
   const { id } = useParams();
-  const tutor = tutors.find((item) => item.id === Number(id));
+  const { data: mentor, error, isLoading, reload } = useFetch(
+    `/mentors/${encodeURIComponent(id)}`
+  );
+  usePageTitle(mentor?.name ?? "Detail Mentor");
 
-  if (!tutor) {
-    return (
-      <section className="max-w-3xl mx-auto px-6 py-16 text-center">
-        <div className="bg-white p-8 rounded-2xl border border-gray-100">
-          <h1 className="text-xl font-bold text-gray-900 mb-3">
-            Data Mentor Tidak Ditemukan
-          </h1>
-          <Link to="/mentor" className="text-blue-700 font-semibold hover:underline">
-            ← Kembali ke Katalog Mentor
-          </Link>
-        </div>
-      </section>
-    );
-  }
+  // 400 = ID di URL bukan angka, 404 = mentornya tidak ada.
+  const isNotFound = error?.status === 404 || error?.status === 400;
 
   return (
-    <section className="max-w-3xl mx-auto px-6 py-12">
-      <Link
-        to="/mentor"
-        className="inline-block text-sm font-semibold text-blue-700 hover:underline mb-6"
-      >
-        ← Kembali ke Katalog Mentor
-      </Link>
+    <section className="mx-auto max-w-3xl px-6 py-10">
+      <Button asChild variant="link" className="mb-4 px-0">
+        <Link to="/mentor">
+          <ArrowLeftIcon /> Kembali ke Katalog Mentor
+        </Link>
+      </Button>
 
-      <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <div className="flex justify-between items-center gap-3 mb-3">
-          <span className="text-xs font-semibold px-3 py-1 bg-blue-50 text-blue-700 rounded">
-            {tutor.level} • Rating ★ {tutor.rating}
-          </span>
-          <button
-            type="button"
-            onClick={() => onToggleSave(tutor.id)}
-            className="text-xs font-semibold px-3 py-1 rounded border border-amber-200 bg-amber-50 text-amber-800 cursor-pointer"
-          >
-            {tutor.isSaved ? "★ Tersimpan" : "☆ Simpan Mentor"}
-          </button>
-        </div>
-
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-1">
-          {tutor.name}
-        </h1>
-        <p className="text-sm font-semibold text-blue-700 mb-4">
-          {tutor.subject}
-        </p>
-        <p className="text-xl font-extrabold text-gray-900 mb-6">
-          {formatRupiah(tutor.ratePerHour)} / jam
-        </p>
-        <p className="text-sm text-gray-700 leading-relaxed">
-          {tutor.detailDesc}
-        </p>
-      </div>
+      {isLoading && <LoadingMessage>Memuat profil mentor...</LoadingMessage>}
+      {isNotFound && (
+        <Card className="text-center">
+          <CardContent>
+            <h1 className="text-xl font-bold">Data Mentor Tidak Ditemukan</h1>
+          </CardContent>
+        </Card>
+      )}
+      {error && !isNotFound && <ErrorMessage message={error.message} onRetry={reload} />}
+      {mentor && (
+        <Card>
+          <CardContent>
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <MentorAvatar mentor={mentor} className="size-16 text-xl" />
+              <SaveButton
+                mentor={mentor}
+                isSaved={isSaved(mentor.id)}
+                onToggle={onToggleSave}
+              />
+            </div>
+            <h1 className="text-2xl font-bold md:text-3xl">{mentor.name}</h1>
+            <p className="mt-1 font-semibold text-primary">{mentor.subject}</p>
+            <div className="my-4 flex flex-wrap gap-2">
+              <Badge variant="accent">
+                <StarIcon className="fill-current" /> {mentor.rating}
+              </Badge>
+              <Badge variant="secondary">{mentor.level}</Badge>
+            </div>
+            <p className="mb-6 text-xl font-bold">
+              {formatRupiah(mentor.ratePerHour)}
+              <span className="text-sm font-normal text-muted-foreground"> /jam</span>
+            </p>
+            <h2 className="mb-2 font-bold">Tentang mentor</h2>
+            <p className="leading-relaxed text-muted-foreground">{mentor.detailDesc}</p>
+          </CardContent>
+        </Card>
+      )}
     </section>
   );
 }

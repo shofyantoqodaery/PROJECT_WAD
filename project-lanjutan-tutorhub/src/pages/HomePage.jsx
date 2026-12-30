@@ -1,61 +1,99 @@
+import { BookmarkIcon, LightbulbIcon, ListChecksIcon } from "lucide-react";
 import { Link } from "react-router-dom";
+import MentorCard from "@/components/MentorCard";
+import { ErrorMessage, LoadingMessage } from "@/components/StatusMessage";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useAuth } from "@/hooks/useAuth";
+import { useFetch } from "@/hooks/useFetch";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
-export default function HomePage({ totalTutors, savedCount }) {
+const FEATURES = [
+  {
+    to: "/tersimpan",
+    icon: BookmarkIcon,
+    title: "Simpan mentor",
+    text: "Kumpulkan mentor yang cocok dan bandingkan kapan saja.",
+  },
+  {
+    to: "/todo-belajar",
+    icon: ListChecksIcon,
+    title: "Siapkan materi les",
+    text: "Catat soal dan pertanyaan sebelum sesi dimulai.",
+  },
+  {
+    to: "/tips-api",
+    icon: LightbulbIcon,
+    title: "Baca tips belajar",
+    text: "Cara singkat supaya waktu belajarmu lebih efektif.",
+  },
+];
+
+export default function HomePage({ isSaved, onToggleSave }) {
+  usePageTitle();
+  const { user } = useAuth();
+  const { data: mentors, error, isLoading, reload } = useFetch("/mentors");
+  const featured = [...(mentors ?? [])]
+    .sort((a, b) => Number(b.rating) - Number(a.rating))
+    .slice(0, 3);
+
   return (
     <div>
-      <section className="text-center px-5 py-16 md:py-24 bg-blue-50">
-        <h1 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
+      <section className="bg-accent px-6 py-16 text-center md:py-24">
+        <h1 className="mx-auto mb-4 max-w-3xl text-3xl font-bold text-balance md:text-5xl">
           Belajar Lebih Terarah dengan Mentor Pilihan
         </h1>
-        <p className="text-base md:text-lg text-gray-600 max-w-2xl mx-auto mb-8">
-          Temukan mentor les privat untuk pemrograman, basis data, matematika, dan mata kuliah dasar dengan alur belajar yang mudah diikuti.
+        <p className="mx-auto mb-8 max-w-2xl text-base text-muted-foreground md:text-lg">
+          Temukan mentor les privat untuk pemrograman, basis data, matematika, dan mata kuliah
+          dasar.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link
-            to="/mentor"
-            className="px-6 py-3 bg-blue-700 text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors"
-          >
-            Cari Mentor ({totalTutors})
-          </Link>
-          <Link
-            to="/todo-belajar"
-            className="px-6 py-3 bg-white text-gray-800 font-semibold rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors"
-          >
-            Buka To-Do Les
-          </Link>
+          <Button asChild size="lg">
+            <Link to="/mentor">Cari Mentor</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link to={user ? "/dashboard" : "/register"}>
+              {user ? "Buka Dashboard" : "Buat Akun"}
+            </Link>
+          </Button>
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Link
-          to="/tersimpan"
-          className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-blue-300"
-        >
-          <h2 className="font-bold text-lg text-gray-900">Mentor Tersimpan</h2>
-          <p className="text-sm text-gray-600 mt-1">
-            Kamu punya {savedCount} mentor yang disimpan.
-          </p>
-        </Link>
+      <section className="mx-auto max-w-6xl px-6 pt-12">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-2xl font-bold">Mentor dengan rating tertinggi</h2>
+          <Button asChild variant="link" className="px-0">
+            <Link to="/mentor">Lihat semua mentor</Link>
+          </Button>
+        </div>
+        {isLoading && <LoadingMessage>Memuat mentor...</LoadingMessage>}
+        {error && <ErrorMessage message={error.message} onRetry={reload} />}
+        {mentors && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {featured.map((mentor) => (
+              <MentorCard
+                key={mentor.id}
+                mentor={mentor}
+                isSaved={isSaved(mentor.id)}
+                onToggleSave={onToggleSave}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
-        <Link
-          to="/counter-sesi"
-          className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-blue-300"
-        >
-          <h2 className="font-bold text-lg text-gray-900">Counter Sesi Les</h2>
-          <p className="text-sm text-gray-600 mt-1">
-            Pantau jumlah sesi les atau belajar mandiri.
-          </p>
-        </Link>
-
-        <Link
-          to="/tips-api"
-          className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-blue-300"
-        >
-          <h2 className="font-bold text-lg text-gray-900">Artikel &amp; Tips API</h2>
-          <p className="text-sm text-gray-600 mt-1">
-            Lihat data referensi yang dimuat lewat useEffect.
-          </p>
-        </Link>
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-6 py-12 md:grid-cols-3">
+        {FEATURES.map(({ to, icon: Icon, title, text }) => (
+          <Link key={to} to={to} className="group rounded-xl">
+            <Card className="h-full transition-colors group-hover:border-primary">
+              <CardContent>
+                <Icon className="mb-3 size-6 text-primary" aria-hidden="true" />
+                <h2 className="text-lg font-bold">{title}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+              </CardContent>
+            </Card>
+          </Link>
+        ))}
       </section>
     </div>
   );

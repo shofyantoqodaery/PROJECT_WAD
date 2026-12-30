@@ -17,7 +17,7 @@ export default function Footer() {
         </div>
 
         <div className="md:col-span-1">
-          <h3 className="text-base font-bold mb-3">Informasi Website</h3>
+          <h2 className="text-base font-bold mb-3">Informasi Website</h2>
           <ul className="text-sm text-gray-400 space-y-2">
             <li>Email: halo@tutorhub.id</li>
             <li>Telepon: 0812-XXXX-XXXX</li>

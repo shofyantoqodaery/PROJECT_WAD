@@ -1,21 +1,21 @@
-// src/pages/NotFoundPage.jsx
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function NotFoundPage() {
+  usePageTitle("Halaman Tidak Ditemukan");
   return (
-    <section className="max-w-xl mx-auto px-6 py-20 text-center">
-      <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">404</h1>
-        <p className="text-sm text-gray-600 mb-6">
-          Halaman yang kamu cari tidak ditemukan.
-        </p>
-        <Link
-          to="/"
-          className="inline-block px-5 py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-lg"
-        >
-          Kembali ke Beranda
-        </Link>
-      </div>
+    <section className="mx-auto max-w-xl px-6 py-20 text-center">
+      <Card>
+        <CardContent>
+          <h1 className="mb-2 text-3xl font-bold">404</h1>
+          <p className="mb-6 text-muted-foreground">Halaman yang kamu cari tidak ditemukan.</p>
+          <Button asChild>
+            <Link to="/">Kembali ke Beranda</Link>
+          </Button>
+        </CardContent>
+      </Card>
     </section>
   );
 }
