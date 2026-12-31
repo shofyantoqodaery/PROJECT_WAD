@@ -18,6 +18,7 @@ import TipsApiPage from "@/pages/TipsApiPage";
 import AboutPage from "@/pages/AboutPage";
 import LoginPage from "@/pages/LoginPage";
 import RegisterPage from "@/pages/RegisterPage";
+import BookingsPage from "@/pages/BookingsPage";
 import DashboardPage from "@/pages/DashboardPage";
 import ProfilePage from "@/pages/ProfilePage";
 import NotFoundPage from "@/pages/NotFoundPage";
@@ -26,9 +27,19 @@ function AppLayout() {
   const { user } = useAuth();
   const saved = useSavedMentors();
   const [isPromptOpen, setIsPromptOpen] = useState(false);
+  const [promptAction, setPromptAction] = useState("");
 
-  const handleToggleSave = (mentor) =>
-    user ? saved.toggle(mentor) : setIsPromptOpen(true);
+  // Mengembalikan true kalau sudah login. Kalau belum, menampilkan ajakan masuk.
+  const requireLogin = (action) => {
+    if (user) return true;
+    setPromptAction(action);
+    setIsPromptOpen(true);
+    return false;
+  };
+
+  const handleToggleSave = (mentor) => {
+    if (requireLogin("menyimpan mentor")) saved.toggle(mentor);
+  };
 
   const saveProps = { isSaved: saved.isSaved, onToggleSave: handleToggleSave };
   const savedCount = saved.savedMentors.length;
@@ -46,7 +57,7 @@ function AppLayout() {
         <Routes>
           <Route path="/" element={<HomePage {...saveProps} />} />
           <Route path="/mentor" element={<MentorsCatalogPage {...saveProps} />} />
-          <Route path="/mentor/:id" element={<MentorDetailPage {...saveProps} />} />
+          <Route path="/mentor/:id" element={<MentorDetailPage {...saveProps} requireLogin={requireLogin} />} />
           <Route path="/counter-sesi" element={<SessionCounterPage />} />
           <Route path="/tips-api" element={<TipsApiPage />} />
           <Route path="/tentang" element={<AboutPage />} />
@@ -58,6 +69,7 @@ function AppLayout() {
             <Route path="/dashboard" element={<DashboardPage saved={saved} />} />
             <Route path="/profile" element={<ProfilePage savedCount={savedCount} />} />
             <Route path="/tersimpan" element={<SavedMentorsPage saved={saved} />} />
+            <Route path="/booking" element={<BookingsPage />} />
             <Route path="/todo-belajar" element={<StudyTodoPage />} />
           </Route>
 
@@ -66,7 +78,7 @@ function AppLayout() {
       </main>
 
       <Footer />
-      <LoginPromptDialog open={isPromptOpen} onOpenChange={setIsPromptOpen} />
+      <LoginPromptDialog action={promptAction} open={isPromptOpen} onOpenChange={setIsPromptOpen} />
     </div>
   );
 }

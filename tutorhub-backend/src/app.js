@@ -6,6 +6,7 @@ import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import authRoutes from "./routes/auth.js";
 import mentorRoutes from "./routes/mentors.js";
 import articleRoutes from "./routes/articles.js";
+import bookingRoutes from "./routes/bookings.js";
 import savedRoutes from "./routes/saved.js";
 import todoRoutes from "./routes/todos.js";
 
@@ -24,6 +25,7 @@ app.use("/api/articles", articleRoutes);
 // Wajib login
 app.get("/api/profile", requireAuth, (req, res) => res.json(req.user));
 app.use("/api/saved", requireAuth, savedRoutes);
+app.use("/api/bookings", requireAuth, bookingRoutes);
 app.use("/api/todos", requireAuth, todoRoutes);
 
 app.use(notFound);

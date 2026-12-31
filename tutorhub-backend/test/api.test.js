@@ -111,7 +111,7 @@ test("endpoint privat menolak permintaan tanpa token yang sah", async () => {
   const expired = jwt.sign({}, process.env.JWT_SECRET, { subject: "1", expiresIn: -1 });
   const deletedUser = jwt.sign({}, process.env.JWT_SECRET, { subject: "999999" });
 
-  for (const path of ["/profile", "/saved", "/todos"]) {
+  for (const path of ["/profile", "/saved", "/todos", "/bookings"]) {
     for (const token of [undefined, "ngawur", forged, expired, deletedUser]) {
       assert.equal((await api("GET", path, { token })).status, 401);
     }
@@ -206,6 +206,91 @@ test("user tidak bisa menyentuh to-do milik user lain", async () => {
   assert.equal((await api("PATCH", path, { token: intruder, body: { done: true } })).status, 404);
   assert.equal((await api("DELETE", path, { token: intruder })).status, 404);
   assert.deepEqual((await api("GET", "/todos", { token: owner })).data, [data]);
+});
+
+const HOUR = 60 * 60 * 1000;
+const hoursFromNow = (n) =>
+  new Date((Math.floor(Date.now() / HOUR) + n) * HOUR).toISOString();
+
+test("booking: buat, bentrok, batal, lalu jam bisa dipesan lagi", async () => {
+  const token = await registerUser("pemesan");
+  const other = await registerUser("pemesan_lain");
+  const body = { mentorId: 1, startsAt: hoursFromNow(48), topic: "  useEffect  " };
+
+  const created = await api("POST", "/bookings", { token, body });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.topic, "useEffect");
+  assert.equal(created.data.status, "pending");
+  assert.equal(created.data.mentorName, "Raka Pratama");
+  assert.equal(created.data.startsAt, body.startsAt);
+
+  // Mentor yang sama di jam yang sama, lalu user yang sama dengan mentor lain
+  assert.equal((await api("POST", "/bookings", { token: other, body })).status, 409);
+  assert.match((await api("POST", "/bookings", { token, body })).data.message, /Kamu sudah punya/);
+  const twoMentors = await api("POST", "/bookings", { token, body: { ...body, mentorId: 2 } });
+  assert.equal(twoMentors.status, 409);
+  assert.match(twoMentors.data.message, /Kamu sudah punya/);
+
+  // Milik orang lain tidak terlihat dan tidak bisa dibatalkan
+  const path = `/bookings/${created.data.id}`;
+  const cancel = { status: "cancelled" };
+  assert.deepEqual((await api("GET", "/bookings", { token: other })).data, []);
+  assert.equal((await api("PATCH", path, { token: other, body: cancel })).status, 404);
+
+  assert.equal((await api("PATCH", path, { token, body: { status: "pending" } })).status, 400);
+  assert.equal((await api("PATCH", path, { token, body: cancel })).data.status, "cancelled");
+  assert.equal((await api("PATCH", path, { token, body: cancel })).status, 409);
+  assert.equal((await api("POST", "/bookings", { token: other, body })).status, 201);
+});
+
+test("booking bersamaan di jam yang sama hanya menghasilkan satu", async () => {
+  const tokens = await Promise.all(["balap_1", "balap_2", "balap_3"].map(registerUser));
+  const body = { mentorId: 3, startsAt: hoursFromNow(72), topic: "Integral" };
+  const results = await Promise.all(
+    tokens.map((token) => api("POST", "/bookings", { token, body }))
+  );
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409, 409]);
+});
+
+test("booking menolak data yang tidak valid", async () => {
+  const token = await registerUser("ceroboh");
+  const valid = { mentorId: 4, startsAt: hoursFromNow(24), topic: "Python" };
+  const invalid = [
+    [undefined, 400],
+    [{ ...valid, mentorId: 999 }, 404],
+    [{ ...valid, startsAt: undefined }, 400],
+    [{ ...valid, startsAt: "besok" }, 400],
+    [{ ...valid, startsAt: valid.startsAt.replace("Z", "") }, 400],
+    [{ ...valid, startsAt: valid.startsAt.replace(":00:00", ":30:00") }, 400],
+    [{ ...valid, startsAt: hoursFromNow(-1) }, 400],
+    [{ ...valid, startsAt: hoursFromNow(24 * 91) }, 400],
+    [{ ...valid, topic: "  " }, 400],
+    [{ ...valid, topic: "a".repeat(301) }, 400],
+  ];
+  for (const [body, status] of invalid) {
+    const res = await api("POST", "/bookings", { token, body });
+    assert.equal(res.status, status, JSON.stringify(body));
+  }
+});
+
+test("booking: urutan daftar, dan jadwal yang lewat tidak bisa dibatalkan", async () => {
+  const token = await registerUser("riwayat");
+  const add = async (hours) => {
+    const body = { mentorId: 5, startsAt: hoursFromNow(hours), topic: `jam ${hours}` };
+    return (await api("POST", "/bookings", { token, body })).data.id;
+  };
+  const far = await add(50);
+  const near = await add(30);
+  const past = await add(40);
+  await pool.query("UPDATE bookings SET starts_at = now() - interval '1 day' WHERE id = $1", [
+    past,
+  ]);
+
+  const { data } = await api("GET", "/bookings", { token });
+  assert.deepEqual(data.map((b) => b.id), [near, far, past]);
+  assert.deepEqual(data.map((b) => b.isUpcoming), [true, true, false]);
+  const res = await api("PATCH", `/bookings/${past}`, { token, body: { status: "cancelled" } });
+  assert.equal(res.status, 409);
 });
 
 test("endpoint yang tidak ada mengembalikan 404 JSON", async () => {

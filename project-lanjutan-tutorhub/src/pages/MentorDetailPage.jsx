@@ -1,5 +1,7 @@
-import { ArrowLeftIcon, StarIcon } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeftIcon, CalendarPlusIcon, StarIcon } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import BookingDialog from "@/components/BookingDialog";
 import MentorAvatar from "@/components/MentorAvatar";
 import SaveButton from "@/components/SaveButton";
 import { ErrorMessage, LoadingMessage } from "@/components/StatusMessage";
@@ -10,11 +12,12 @@ import { useFetch } from "@/hooks/useFetch";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { formatRupiah } from "@/lib/format";
 
-export default function MentorDetailPage({ isSaved, onToggleSave }) {
+export default function MentorDetailPage({ isSaved, onToggleSave, requireLogin }) {
   const { id } = useParams();
   const { data: mentor, error, isLoading, reload } = useFetch(
     `/mentors/${encodeURIComponent(id)}`
   );
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
   usePageTitle(mentor?.name ?? "Detail Mentor");
 
   // 400 = ID di URL bukan angka, 404 = mentornya tidak ada.
@@ -62,6 +65,19 @@ export default function MentorDetailPage({ isSaved, onToggleSave }) {
             </p>
             <h2 className="mb-2 font-bold">Tentang mentor</h2>
             <p className="leading-relaxed text-muted-foreground">{mentor.detailDesc}</p>
+            <Button
+              type="button"
+              size="lg"
+              className="mt-6 w-full sm:w-auto"
+              onClick={() => requireLogin("booking mentor") && setIsBookingOpen(true)}
+            >
+              <CalendarPlusIcon /> Booking Sesi
+            </Button>
+            <BookingDialog
+              mentor={mentor}
+              open={isBookingOpen}
+              onOpenChange={setIsBookingOpen}
+            />
           </CardContent>
         </Card>
       )}

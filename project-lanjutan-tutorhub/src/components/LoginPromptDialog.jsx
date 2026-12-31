@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-export default function LoginPromptDialog({ open, onOpenChange }) {
+export default function LoginPromptDialog({ action, open, onOpenChange }) {
   const location = useLocation();
   const state = { from: location.pathname + location.search };
   const close = () => onOpenChange(false);
@@ -18,9 +18,9 @@ export default function LoginPromptDialog({ open, onOpenChange }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Masuk untuk menyimpan mentor</DialogTitle>
+          <DialogTitle>Masuk untuk {action}</DialogTitle>
           <DialogDescription>
-            Mentor yang kamu simpan akan tersedia di akunmu, di perangkat mana pun.
+            Mentor tersimpan dan booking dicatat di akunmu, jadi bisa dibuka dari perangkat mana pun.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

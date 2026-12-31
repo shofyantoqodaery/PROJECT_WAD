@@ -7,3 +7,6 @@ export const getInitials = (name) =>
     .map((word) => word[0])
     .join("")
     .toUpperCase();
+
+export const formatSchedule = (value) =>
+  new Date(value).toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" });

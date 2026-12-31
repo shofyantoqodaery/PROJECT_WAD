@@ -24,12 +24,14 @@ export default function Navbar({ savedCount }) {
     ...(user
       ? [
           { to: "/dashboard", label: "Dashboard" },
+          { to: "/booking", label: "Booking" },
           { to: "/tersimpan", label: `Tersimpan (${savedCount})` },
           { to: "/todo-belajar", label: "To-Do Les" },
         ]
       : []),
     { to: "/tips-api", label: "Tips Belajar" },
-    { to: "/tentang", label: "Tentang" },
+    // Saat login menunya sudah panjang. Link Tentang tetap ada di footer.
+    ...(user ? [] : [{ to: "/tentang", label: "Tentang" }]),
   ];
 
   return (
@@ -43,7 +45,7 @@ export default function Navbar({ savedCount }) {
           type="button"
           variant="ghost"
           size="icon"
-          className="lg:hidden"
+          className="xl:hidden"
           aria-expanded={isOpen}
           aria-controls="menu-utama"
           aria-label={isOpen ? "Tutup menu" : "Buka menu"}
@@ -56,11 +58,11 @@ export default function Navbar({ savedCount }) {
           id="menu-utama"
           aria-label="Menu utama"
           className={cn(
-            "w-full flex-col gap-3 pt-3 lg:flex lg:w-auto lg:flex-row lg:items-center lg:pt-0",
+            "w-full flex-col gap-3 pt-3 xl:flex xl:w-auto xl:flex-row xl:items-center xl:pt-0",
             isOpen ? "flex" : "hidden"
           )}
         >
-          <ul className="flex flex-col gap-1 lg:flex-row lg:items-center">
+          <ul className="flex flex-col gap-1 xl:flex-row xl:items-center">
             {links.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} end={link.to === "/"} onClick={close} className={navLinkClass}>
@@ -70,7 +72,7 @@ export default function Navbar({ savedCount }) {
             ))}
           </ul>
 
-          <div className="flex gap-2 border-t pt-3 pb-1 lg:border-t-0 lg:border-l lg:py-0 lg:pl-3">
+          <div className="flex gap-2 border-t pt-3 pb-1 xl:border-t-0 xl:border-l xl:py-0 xl:pl-3">
             {user ? (
               <>
                 <Button asChild variant="outline" size="sm" className="min-w-0">

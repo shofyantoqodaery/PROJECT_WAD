@@ -5,6 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { useAuth } from "@/hooks/useAuth";
 import { useFetch } from "@/hooks/useFetch";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { formatSchedule } from "@/lib/format";
 
 const PREVIEW_LIMIT = 3;
 
@@ -35,14 +36,19 @@ export default function DashboardPage({ saved }) {
   usePageTitle("Dashboard");
   const { user } = useAuth();
   const todos = useFetch("/todos");
-  const isLoading = saved.isLoading || todos.isLoading;
-  const error = saved.error ?? todos.error;
+  const bookings = useFetch("/bookings");
+  const isLoading = saved.isLoading || todos.isLoading || bookings.isLoading;
+  const error = saved.error ?? todos.error ?? bookings.error;
 
   const retry = () => {
     saved.reload();
     todos.reload();
+    bookings.reload();
   };
 
+  const upcomingBookings = (bookings.data ?? []).filter(
+    (item) => item.status === "pending" && item.isUpcoming
+  );
   const pendingTodos = (todos.data ?? []).filter((item) => !item.done);
 
   return (
@@ -53,7 +59,20 @@ export default function DashboardPage({ saved }) {
       {isLoading && <LoadingMessage>Memuat dashboard...</LoadingMessage>}
       {!isLoading && error && <ErrorMessage message={error.message} onRetry={retry} />}
       {!isLoading && !error && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <DashboardCard
+            title="Booking mendatang"
+            count={upcomingBookings.length}
+            emptyText="Belum ada jadwal les."
+            to={upcomingBookings.length > 0 ? "/booking" : "/mentor"}
+            linkText={upcomingBookings.length > 0 ? "Lihat Booking" : "Cari Mentor"}
+            items={upcomingBookings.slice(0, PREVIEW_LIMIT).map((item) => (
+              <li key={item.id} className="py-2">
+                <span className="font-medium">{item.mentorName}</span>
+                <span className="block text-muted-foreground">{formatSchedule(item.startsAt)}</span>
+              </li>
+            ))}
+          />
           <DashboardCard
             title="To-do belum selesai"
             count={pendingTodos.length}
@@ -81,7 +100,7 @@ export default function DashboardPage({ saved }) {
               </li>
             ))}
           />
-          <Card className="md:col-span-2">
+          <Card className="md:col-span-2 lg:col-span-3">
             <CardContent className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-bold">Counter sesi les</h2>

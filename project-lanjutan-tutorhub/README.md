@@ -21,12 +21,13 @@ Kalau backend di-hosting di alamat lain, salin `.env.example` menjadi `.env` dan
 |---|---|---|
 | `/` | Beranda | |
 | `/mentor` | Katalog mentor, dengan pencarian dan filter tarif | |
-| `/mentor/:id` | Detail mentor | |
+| `/mentor/:id` | Detail mentor dan form booking (kirim booking wajib login) | |
 | `/counter-sesi` | Counter sesi les | |
 | `/tips-api` | Tips belajar | |
 | `/tentang` | Tentang | |
 | `/login`, `/register` | Masuk dan daftar | |
-| `/dashboard` | Ringkasan to-do dan mentor tersimpan | Ya |
+| `/dashboard` | Ringkasan booking, to-do, dan mentor tersimpan | Ya |
+| `/booking` | Daftar dan pembatalan booking | Ya |
 | `/profile` | Profil akun | Ya |
 | `/tersimpan` | Mentor tersimpan | Ya |
 | `/todo-belajar` | To-do persiapan les | Ya |

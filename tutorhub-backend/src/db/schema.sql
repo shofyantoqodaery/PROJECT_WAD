@@ -41,3 +41,22 @@ CREATE TABLE IF NOT EXISTS todos (
 );
 
 CREATE INDEX IF NOT EXISTS todos_user_id_idx ON todos (user_id);
+
+-- Permintaan jadwal les. Satu sesi berdurasi satu jam dan dimulai tepat di awal jam.
+CREATE TABLE IF NOT EXISTS bookings (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  mentor_id  INTEGER NOT NULL REFERENCES mentors (id) ON DELETE CASCADE,
+  starts_at  TIMESTAMPTZ NOT NULL,
+  topic      VARCHAR(300) NOT NULL,
+  status     VARCHAR(20) NOT NULL DEFAULT 'pending'
+             CHECK (status IN ('pending', 'cancelled')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Mencegah jadwal bentrok, bahkan saat dua orang memesan di detik yang sama.
+-- Booking yang dibatalkan tidak dihitung, jadi jamnya bisa dipesan lagi.
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_user_slot_idx
+  ON bookings (user_id, starts_at) WHERE status = 'pending';
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_mentor_slot_idx
+  ON bookings (mentor_id, starts_at) WHERE status = 'pending';
