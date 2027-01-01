@@ -1,94 +1,111 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import MentorRow from "@/components/MentorRow";
+import { ErrorMessage, LoadingMessage } from "@/components/StatusMessage";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useFetch } from "@/hooks/useFetch";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { formatRupiah } from "@/lib/format";
 
-const formatRupiah = (num) => "Rp " + num.toLocaleString("id-ID");
+const RATE_OPTIONS = [65000, 70000, 75000, 80000];
 
-export default function MentorsCatalogPage({ tutors, onToggleSave }) {
-  const [keyword, setKeyword] = useState("");
-  const [maxPrice, setMaxPrice] = useState("ALL");
+export default function MentorsCatalogPage({ isSaved, onToggleSave }) {
+  usePageTitle("Katalog Mentor");
 
-  const filtered = tutors.filter((t) => {
-    const matchKeyword =
-      t.name.toLowerCase().includes(keyword.toLowerCase()) ||
-      t.subject.toLowerCase().includes(keyword.toLowerCase());
-    const matchPrice =
-      maxPrice === "ALL" || t.ratePerHour <= Number(maxPrice);
-    return matchKeyword && matchPrice;
+  // Filter disimpan di URL, supaya tidak hilang saat refresh atau menekan tombol Back.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const keyword = searchParams.get("q") ?? "";
+  const maxRate = RATE_OPTIONS.map(String).includes(searchParams.get("maxRate"))
+    ? searchParams.get("maxRate")
+    : "";
+
+  const setFilter = (name, value) =>
+    setSearchParams(
+      (prev) => {
+        if (value) prev.set(name, value);
+        else prev.delete(name);
+        return prev;
+      },
+      { replace: true }
+    );
+
+  const query = new URLSearchParams({
+    q: useDebounce(keyword.trim()),
+    maxRate,
+  });
+  const { data: mentors, error, isLoading, reload } = useFetch(`/mentors?${query}`, {
+    keepPrevious: true,
   });
 
   return (
-    <section className="max-w-6xl mx-auto px-6 py-10">
-      <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">
-        Katalog Mentor Les Privat
-      </h1>
+    <section className="mx-auto max-w-6xl px-6 py-10">
+      <h1 className="text-4xl font-bold md:text-5xl">Cari mentor</h1>
+      <p className="mt-2 mb-7 text-lg text-muted-foreground">
+        Ketik materi yang bikin buntu, misalnya integral atau JOIN.
+      </p>
 
-      <div className="flex flex-col sm:flex-row gap-4 mb-8">
-        <input
-          type="text"
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <Input
+          type="search"
           value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          placeholder="Cari nama mentor atau mata pelajaran..."
-          className="flex-grow px-4 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+          onChange={(e) => setFilter("q", e.target.value)}
+          aria-label="Cari mentor"
+          placeholder="Cari nama, mata pelajaran, atau materi..."
         />
-
-        <select
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(e.target.value)}
-          className="px-4 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+        <Select
+          value={maxRate || "ALL"}
+          onValueChange={(value) => setFilter("maxRate", value === "ALL" ? "" : value)}
         >
-          <option value="ALL">Semua Tarif / Jam</option>
-          <option value="70000">Maksimal Rp 70.000 / jam</option>
-          <option value="75000">Maksimal Rp 75.000 / jam</option>
-          <option value="80000">Maksimal Rp 80.000 / jam</option>
-        </select>
+          <SelectTrigger aria-label="Batas tarif per jam" className="w-full sm:w-60">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Semua tarif</SelectItem>
+            {RATE_OPTIONS.map((rate) => (
+              <SelectItem key={rate} value={String(rate)}>
+                Maks. {formatRupiah(rate)}/jam
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      {filtered.length === 0 ? (
-        <div className="bg-white p-10 rounded-2xl border border-gray-200 text-center text-sm text-gray-500">
-          Mentor tidak ditemukan sesuai filter.
+      {error && <ErrorMessage message={error.message} onRetry={reload} />}
+      {isLoading && !mentors && <LoadingMessage>Memuat mentor...</LoadingMessage>}
+      {mentors?.length === 0 && (
+        <div className="rounded-lg border bg-card p-10 text-center">
+          <p className="mb-4 text-muted-foreground">
+            Tidak ada mentor yang cocok dengan filter ini.
+          </p>
+          <Button variant="outline" onClick={() => setSearchParams({}, { replace: true })}>
+            Hapus filter
+          </Button>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((tutor) => (
-            <article
-              key={tutor.id}
-              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex justify-between items-center gap-2 mb-3">
-                  <span className="text-xs font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 rounded">
-                    Rating ★ {tutor.rating}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onToggleSave(tutor.id)}
-                    className="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded border border-amber-200 cursor-pointer"
-                  >
-                    {tutor.isSaved ? "★ Tersimpan" : "☆ Simpan"}
-                  </button>
-                </div>
-
-                <h2 className="text-lg font-bold text-gray-900">{tutor.name}</h2>
-                <p className="text-xs font-semibold text-blue-700 mb-2">
-                  {tutor.subject} • {tutor.level}
-                </p>
-                <p className="text-sm text-gray-600 mb-4">{tutor.shortDesc}</p>
-              </div>
-
-              <div className="pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
-                <span className="text-sm font-extrabold text-gray-900">
-                  {formatRupiah(tutor.ratePerHour)}/jam
-                </span>
-                <Link
-                  to={`/mentor/${tutor.id}`}
-                  className="px-4 py-2 bg-blue-700 text-white text-xs font-semibold rounded-lg hover:bg-blue-800"
-                >
-                  Lihat Profil
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
+      )}
+      {mentors?.length > 0 && (
+        <>
+          <p role="status" className="border-b pb-4 text-muted-foreground">
+            {mentors.length} mentor ditemukan
+          </p>
+          <ul className="divide-y border-b">
+            {mentors.map((mentor) => (
+              <MentorRow
+                key={mentor.id}
+                mentor={mentor}
+                isSaved={isSaved(mentor.id)}
+                onToggleSave={onToggleSave}
+              />
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );

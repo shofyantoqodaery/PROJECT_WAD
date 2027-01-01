@@ -1,23 +1,25 @@
 # PROJECT_WAD
 
-Repositori tugas dan latihan pengembangan aplikasi web (**WAD**) milik **Shofyanto Qodaery** (`shofyantoqodaery/PROJECT_WAD`), memuat evolusi pengerjaan mulai dari struktur HTML/CSS dan Tailwind CSS hingga pengembangan lanjutan proyek **TutorHub**.
+Repositori tugas dan latihan pengembangan aplikasi web (**WAD**) milik **Shofyanto Qodaery**. Isinya pengerjaan bertahap **TutorHub**, website pencarian mentor les privat, dari HTML dan Tailwind CSS sampai aplikasi full-stack.
 
-## Ringkasan Isi Repositori
+## Isi repositori
 
-* **`project-lanjutan-tutorhub/`** — Folder pengembangan lanjutan proyek **TutorHub** (platform pencarian guru les privat) yang masuk ke cabang `main` melalui *pull request* `#2` (`add-tutorhub`, commit `b95e170`).
-* **`index.html`** — Berkas halaman utama HTML yang memuat struktur dokumen web dan integrasi *styling*.
-* **`style.css`** — Berkas stylesheet CSS pada tahap awal/pengembangan tata letak halaman.
-* **`package.json`** — Berkas konfigurasi proyek Node.js/npm yang mendefinisikan skrip menjalankan aplikasi dan daftar dependensi.
-* **`package-lock.json`** — Berkas pengunci versi dependensi agar instalasi paket konsisten di berbagai perangkat[cite: 1].
-* **`.gitignore`** — Berkas aturan Git untuk mengabaikan berkas atau folder sementara/lokal (seperti `node_modules` atau hasil *build*) agar tidak ikut terunggah ke repositori.
+| Folder / berkas | Isi |
+|---|---|
+| [`project-lanjutan-tutorhub/`](project-lanjutan-tutorhub) | Frontend: React, Vite, Tailwind CSS, shadcn/ui |
+| [`tutorhub-backend/`](tutorhub-backend) | Backend: Express, PostgreSQL, JWT |
+| `index.html`, `style.css`, `package.json` | Tahap awal: halaman HTML dengan Tailwind CSS |
 
-## Riwayat & Alur Pengerjaan Singkat
+## Cara menjalankan TutorHub
 
-1. **Dasar Layout & Tailwind CSS:** Penyusunan halaman awal (`index.html`, `style.css`, konfigurasi paket di `package.json` dan `package-lock.json`, serta `.gitignore`).
-2. **Pengembangan Lanjutan TutorHub:** Penambahan folder `project-lanjutan-tutorhub` melalui *branch* `shofyantoqodaery/add-tutorhub` dan *merge pull request* `#2` ke *branch* `main` (total 7 *commits* di repositori).
+Yang dibutuhkan: Node.js 22.12 atau lebih baru, dan PostgreSQL.
 
-## Cara Menjalankan Proyek
+1. Clone repositori:
 
-1. *Clone* repositori:
    ```bash
-   git clone [https://github.com/shofyantoqodaery/PROJECT_WAD.git](https://github.com/shofyantoqodaery/PROJECT_WAD.git)
+   git clone https://github.com/shofyantoqodaery/PROJECT_WAD.git
+   ```
+
+2. Siapkan dan jalankan backend dengan mengikuti [README backend](tutorhub-backend/README.md).
+
+3. Di terminal lain, jalankan frontend dengan mengikuti [README frontend](project-lanjutan-tutorhub/README.md), lalu buka `http://localhost:5173`.

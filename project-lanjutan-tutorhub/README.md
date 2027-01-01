@@ -1,45 +1,65 @@
-# TutorHub — Platform Pencarian Guru Les Privat
+# TutorHub — Frontend
 
-Prototipe aplikasi web **TutorHub** yang dibangun menggunakan **React**, **Tailwind CSS**, dan **React Router DOM**. Proyek ini memuat katalog mentor les privat, halaman profil detail mentor, daftar mentor tersimpan, serta tiga komponen interaktif utama (**Counter**, **To-Do List**, dan **Fetch Data Dummy API**).
+Website pencarian mentor les privat, dibangun dengan **React + Vite**, **Tailwind CSS**, **shadcn/ui**, dan **React Router**. Data diambil dari REST API di folder [`tutorhub-backend`](../tutorhub-backend).
 
-## Fitur Utama & Daftar Halaman (8 Halaman Aktif + 404)
+## Cara menjalankan
 
-1. **Beranda (`/`)** — `src/pages/HomePage.jsx`: Ringkasan nilai utama platform, tautan cepat ke katalog mentor, jumlah mentor tersimpan, dan akses ke fitur belajar.
-2. **Katalog Mentor (`/mentor`)** — `src/pages/MentorsCatalogPage.jsx`: Daftar mentor les privat dengan pencarian nama/mata pelajaran dan filter batas tarif per jam.
-3. **Detail Mentor (`/mentor/:id`)** — `src/pages/MentorDetailPage.jsx`: Informasi lengkap mentor menggunakan parameter rute dinamis (`useParams`) serta tombol simpan mentor.
-4. **Mentor Tersimpan (`/tersimpan`)** — `src/pages/SavedMentorsPage.jsx`: Daftar mentor yang ditandai favorit/tersimpan beserta tombol hapus simpan.
-5. **To-Do List Belajar (`/todo-belajar`)** — `src/pages/StudyTodoPage.jsx` & `src/components/StudyChecklistTodo.jsx`: Manajemen daftar persiapan les/materi menggunakan `useState` (tambah, centang selesai, hapus).
-6. **Counter Sesi Les (`/counter-sesi`)** — `src/pages/SessionCounterPage.jsx` & `src/components/SessionCounter.jsx`: Penghitung jumlah sesi les/belajar mandiri dan target sesi menggunakan `useState`.
-7. **Artikel & Tips API (`/tips-api`)** — `src/pages/TipsApiPage.jsx` & `src/components/DummyMentorArticles.jsx`: Pengambilan data dummy eksternal dari JSONPlaceholder menggunakan `useEffect` (lengkap dengan status *loading* dan *error*).
-8. **Tentang (`/tentang`)** — `src/pages/AboutPage.jsx`: Penjelasan singkat proyek dan teknologi yang diterapkan.
-9. **Halaman 404 (`*`)** — `src/pages/NotFoundPage.jsx`: Tampilan cadangan saat rute tidak ditemukan.
+Jalankan backend terlebih dahulu (lihat README di `tutorhub-backend`), lalu:
 
-## Teknologi yang Digunakan
+```bash
+npm install
+npm run dev
+```
 
-* **React** (`useState`, `useEffect`)
-* **React Router DOM** (`BrowserRouter`, `Routes`, `Route`, `Link`, `NavLink`, `useParams`)
-* **Tailwind CSS** (tata letak responsif, *flex*, dan *grid*)
+Buka `http://localhost:5173`. Saat pengembangan, Vite meneruskan permintaan `/api` ke `http://localhost:3000`.
 
-## Struktur Folder
+Kalau backend di-hosting di alamat lain, salin `.env.example` menjadi `.env` dan isi `VITE_API_URL`.
+
+## Halaman
+
+| Rute | Halaman | Wajib login |
+|---|---|---|
+| `/` | Beranda | |
+| `/mentor` | Katalog mentor, dengan pencarian dan filter tarif | |
+| `/mentor/:id` | Detail mentor dan form booking (kirim booking wajib login) | |
+| `/counter-sesi` | Counter sesi les | |
+| `/tips-api` | Tips belajar | |
+| `/tentang` | Tentang | |
+| `/login`, `/register` | Masuk dan daftar | |
+| `/dashboard` | Ringkasan booking, to-do, dan mentor tersimpan | Ya |
+| `/booking` | Daftar dan pembatalan booking | Ya |
+| `/profile` | Profil akun | Ya |
+| `/tersimpan` | Mentor tersimpan | Ya |
+| `/todo-belajar` | To-do persiapan les | Ya |
+| `*` | 404 | |
+
+## Struktur folder
 
 ```text
 src/
-├── data/
-│   └── tutorsData.js             # Data awal mentor les privat
-├── components/
-│   ├── Navbar.jsx                # Header navigasi antar halaman
-│   ├── Footer.jsx                # Footer 3 bagian sejajar
-│   ├── SessionCounter.jsx        # Komponen Counter (useState)
-│   ├── StudyChecklistTodo.jsx    # Komponen To-Do List (useState)
-│   └── DummyMentorArticles.jsx   # Komponen Fetch Data Dummy (useEffect)
-├── pages/
-│   ├── HomePage.jsx
-│   ├── MentorsCatalogPage.jsx
-│   ├── MentorDetailPage.jsx
-│   ├── SavedMentorsPage.jsx
-│   ├── StudyTodoPage.jsx
-│   ├── SessionCounterPage.jsx
-│   ├── TipsApiPage.jsx
-│   ├── AboutPage.jsx
-│   └── NotFoundPage.jsx
-└── App.jsx                     # Konfigurasi routing & state utama
+├── components/      # Komponen aplikasi (Navbar, MentorCard, AuthForm, ...)
+│   └── ui/          # Komponen shadcn/ui (Button, Input, Card, Select, Dialog, ...)
+├── context/         # AuthProvider: sesi login
+├── hooks/           # Custom hook
+├── lib/             # Pemanggil API dan fungsi bantu
+├── pages/           # Satu file untuk setiap halaman
+└── App.jsx          # Routing
+```
+
+## Custom hook
+
+| Hook | Kegunaan |
+|---|---|
+| `useAuth` | Data pengguna, login, register, logout, dan permintaan API bertoken |
+| `useFetch` | Mengambil data dari API beserta status loading dan error |
+| `useSavedMentors` | Daftar mentor tersimpan milik pengguna |
+| `useDebounce` | Menunda pencarian sampai pengguna berhenti mengetik |
+| `useLocalStorage` | State yang tetap ada setelah refresh |
+| `usePageTitle` | Judul tab untuk setiap halaman |
+
+## Perintah lain
+
+```bash
+npm run lint
+npm run build
+```

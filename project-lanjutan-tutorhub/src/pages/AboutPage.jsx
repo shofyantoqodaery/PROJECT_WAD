@@ -1,20 +1,30 @@
-// src/pages/AboutPage.jsx
+import { usePageTitle } from "@/hooks/usePageTitle";
+
+const STACK = [
+  ["Frontend", "React, Vite, React Router, Tailwind CSS, dan shadcn/ui"],
+  ["Backend", "REST API dengan Express"],
+  ["Database", "PostgreSQL"],
+  ["Login", "JWT, dengan password yang di-hash memakai bcrypt"],
+];
+
 export default function AboutPage() {
+  usePageTitle("Tentang");
   return (
-    <section className="max-w-3xl mx-auto px-6 py-12">
-      <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <h1 className="text-2xl font-bold text-gray-900 mb-3">
-          Tentang TutorHub
-        </h1>
-        <p className="text-sm text-gray-700 leading-relaxed mb-4">
-          TutorHub adalah prototipe platform pencarian guru les privat berbasis React, Tailwind CSS, dan React Router yang memudahkan siswa atau mahasiswa memilih mentor dan menyiapkan sesi belajar.
-        </p>
-        <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
-          <li>Multi-halaman SPA menggunakan React Router DOM</li>
-          <li>Komponen Counter dan To-Do List dengan useState</li>
-          <li>Komponen pengambilan data dummy dengan useEffect</li>
-        </ul>
-      </div>
+    <section className="mx-auto max-w-3xl px-6 py-12">
+      <h1 className="text-4xl font-bold md:text-5xl">Tentang TutorHub</h1>
+      <p className="mt-5 max-w-[60ch] text-lg leading-relaxed">
+        TutorHub adalah prototipe platform pencarian mentor les privat. Siswa dan mahasiswa bisa
+        mencari mentor, memesan jadwal, dan menyiapkan materi sebelum sesi belajar.
+      </p>
+      <h2 className="mt-12 text-2xl font-semibold">Teknologi yang dipakai</h2>
+      <dl className="mt-4 divide-y border-y">
+        {STACK.map(([name, detail]) => (
+          <div key={name} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr]">
+            <dt className="font-semibold">{name}</dt>
+            <dd className="text-muted-foreground">{detail}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
