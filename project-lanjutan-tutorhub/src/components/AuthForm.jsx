@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import SubjectSketch from "./SubjectSketch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -32,13 +33,13 @@ export default function AuthForm({ mode }) {
   };
 
   return (
-    <section className="mx-auto max-w-md px-6 py-12">
-      <Card>
+    <section className="mx-auto grid max-w-5xl items-center gap-14 px-6 py-12 lg:grid-cols-2">
+      <Card className="mx-auto w-full max-w-md">
         <CardHeader>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-3xl font-bold">
             {isRegister ? "Buat akun TutorHub" : "Masuk ke TutorHub"}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground">
             {isRegister
               ? "Simpan mentor pilihanmu dan atur persiapan les di satu tempat."
               : "Lanjutkan ke mentor tersimpan dan to-do les kamu."}
@@ -105,6 +106,9 @@ export default function AuthForm({ mode }) {
           </p>
         </CardContent>
       </Card>
+      <div className="sheet hidden rounded-sm border lg:block">
+        <SubjectSketch subject={isRegister ? "Kalkulus" : "Basis Data"} animate className="p-4" />
+      </div>
     </section>
   );
 }

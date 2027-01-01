@@ -15,14 +15,14 @@ export default function ProfilePage({ savedCount }) {
 
   return (
     <section className="mx-auto max-w-xl px-6 py-10">
-      <h1 className="mb-6 text-2xl font-bold md:text-3xl">Profil Saya</h1>
+      <h1 className="mb-6 text-4xl font-bold md:text-5xl">Profil saya</h1>
 
       {isLoading && <LoadingMessage>Memuat profil...</LoadingMessage>}
       {error && <ErrorMessage message={error.message} onRetry={reload} />}
       {profile && (
         <Card>
           <CardContent>
-            <dl className="divide-y text-sm">
+            <dl className="divide-y">
               {[
                 ["Username", profile.username],
                 ["Bergabung sejak", formatDate(profile.createdAt)],

@@ -10,3 +10,6 @@ export const getInitials = (name) =>
 
 export const formatSchedule = (value) =>
   new Date(value).toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" });
+
+export const formatTime = (value) =>
+  new Date(value).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });

@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import MentorCard from "@/components/MentorCard";
+import MentorRow from "@/components/MentorRow";
 import { ErrorMessage, LoadingMessage } from "@/components/StatusMessage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,9 +47,12 @@ export default function MentorsCatalogPage({ isSaved, onToggleSave }) {
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
-      <h1 className="mb-6 text-2xl font-bold md:text-3xl">Katalog Mentor Les Privat</h1>
+      <h1 className="text-4xl font-bold md:text-5xl">Cari mentor</h1>
+      <p className="mt-2 mb-7 text-lg text-muted-foreground">
+        Ketik materi yang bikin buntu, misalnya integral atau JOIN.
+      </p>
 
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <Input
           type="search"
           value={keyword}
@@ -78,8 +81,8 @@ export default function MentorsCatalogPage({ isSaved, onToggleSave }) {
       {error && <ErrorMessage message={error.message} onRetry={reload} />}
       {isLoading && !mentors && <LoadingMessage>Memuat mentor...</LoadingMessage>}
       {mentors?.length === 0 && (
-        <div className="rounded-xl border bg-card p-10 text-center">
-          <p className="mb-4 text-sm text-muted-foreground">
+        <div className="rounded-lg border bg-card p-10 text-center">
+          <p className="mb-4 text-muted-foreground">
             Tidak ada mentor yang cocok dengan filter ini.
           </p>
           <Button variant="outline" onClick={() => setSearchParams({}, { replace: true })}>
@@ -88,16 +91,21 @@ export default function MentorsCatalogPage({ isSaved, onToggleSave }) {
         </div>
       )}
       {mentors?.length > 0 && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {mentors.map((mentor) => (
-            <MentorCard
-              key={mentor.id}
-              mentor={mentor}
-              isSaved={isSaved(mentor.id)}
-              onToggleSave={onToggleSave}
-            />
-          ))}
-        </div>
+        <>
+          <p role="status" className="border-b pb-4 text-muted-foreground">
+            {mentors.length} mentor ditemukan
+          </p>
+          <ul className="divide-y border-b">
+            {mentors.map((mentor) => (
+              <MentorRow
+                key={mentor.id}
+                mentor={mentor}
+                isSaved={isSaved(mentor.id)}
+                onToggleSave={onToggleSave}
+              />
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );

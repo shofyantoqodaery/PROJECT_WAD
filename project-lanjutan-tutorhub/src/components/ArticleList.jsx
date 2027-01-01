@@ -1,6 +1,4 @@
 import { ErrorMessage, LoadingMessage } from "./StatusMessage";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { useFetch } from "@/hooks/useFetch";
 
 export default function ArticleList() {
@@ -10,15 +8,15 @@ export default function ArticleList() {
   if (error) return <ErrorMessage message={error.message} onRetry={reload} />;
 
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="divide-y border-y">
       {articles.map((item) => (
-        <Card key={item.id}>
-          <CardContent>
-            <Badge variant="accent">{item.category}</Badge>
-            <h2 className="mt-3 mb-2 text-base font-bold">{item.title}</h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-          </CardContent>
-        </Card>
+        <article key={item.id} className="grid gap-2 py-7 md:grid-cols-[2fr_3fr] md:gap-12">
+          <div>
+            <h2 className="text-2xl leading-tight font-semibold">{item.title}</h2>
+            <p className="mt-1 text-muted-foreground">{item.category}</p>
+          </div>
+          <p className="max-w-[65ch] text-lg leading-relaxed">{item.body}</p>
+        </article>
       ))}
     </div>
   );

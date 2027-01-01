@@ -1,3 +1,4 @@
+import Tally from "./Tally";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -23,20 +24,21 @@ export default function SessionCounter() {
   };
 
   return (
-    <Card className="mx-auto max-w-md text-center">
+    <Card className="mx-auto max-w-xl text-center">
       <CardContent>
-        <h1 className="text-xl font-bold">Counter Sesi Les Privat</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="text-3xl font-bold">Counter sesi les</h1>
+        <p className="mt-2 text-muted-foreground">
           Hitung jumlah sesi les atau latihan mandiri yang sudah kamu jalani.
         </p>
 
-        <div className="my-6" aria-live="polite">
-          <div className="text-5xl font-extrabold text-primary">{count}</div>
-          <p className="mt-2 text-sm text-muted-foreground">
+        <div className="sheet my-6 rounded-sm border px-4 py-6" aria-live="polite">
+          <Tally count={count} />
+          <div className="mt-4 font-display text-5xl font-bold">{count}</div>
+          <p className="mt-2">
             Target mingguan:{" "}
-            <span className="font-semibold text-foreground">{target} sesi</span>
+            <span className="font-semibold">{target} sesi</span>
             {count >= target && (
-              <span className="ml-2 font-semibold text-emerald-700">• Target tercapai</span>
+              <span className="ml-3 bg-marker px-1.5 font-semibold">Target tercapai</span>
             )}
           </p>
         </div>

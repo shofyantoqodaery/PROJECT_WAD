@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ErrorMessage, LoadingMessage } from "./StatusMessage";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { useFetch } from "@/hooks/useFetch";
@@ -55,9 +54,11 @@ export default function StudyChecklistTodo() {
   if (error) return <ErrorMessage message={error.message} onRetry={reload} />;
 
   return (
-    <Card className="mx-auto max-w-2xl">
-      <CardContent>
-        <h1 className="mb-4 text-xl font-bold">To-Do List Persiapan Les &amp; Materi</h1>
+    <>
+        <h1 className="text-4xl font-bold md:text-5xl">Persiapan les</h1>
+        <p className="mt-2 mb-7 text-lg text-muted-foreground">
+          Catat soal dan pertanyaan yang mau dibawa ke mentor.
+        </p>
 
         <form onSubmit={handleAddTask} className="mb-4 flex gap-2">
           <Input
@@ -79,28 +80,28 @@ export default function StudyChecklistTodo() {
         )}
 
         {todos.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-lg bg-secondary p-10 text-center text-muted-foreground">
             Belum ada tugas. Tulis persiapan les pertamamu di atas.
           </p>
         ) : (
-          <ul className="space-y-2.5">
+          <ul className="divide-y border-y">
             {todos.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-lg border bg-background p-3"
+                className="flex items-center justify-between gap-3 py-3"
               >
                 <label className="flex min-w-0 cursor-pointer items-center gap-3">
                   <input
                     type="checkbox"
                     checked={item.done}
                     onChange={() => handleToggleTask(item)}
-                    className="size-4 shrink-0 accent-primary"
+                    className="size-5 shrink-0 accent-primary"
                   />
                   <span
                     className={
                       item.done
-                        ? "min-w-0 text-sm break-words text-muted-foreground line-through"
-                        : "min-w-0 text-sm font-medium break-words"
+                        ? "min-w-0 break-words text-muted-foreground line-through"
+                        : "min-w-0 font-medium break-words"
                     }
                   >
                     {item.title}
@@ -120,7 +121,6 @@ export default function StudyChecklistTodo() {
             ))}
           </ul>
         )}
-      </CardContent>
-    </Card>
+    </>
   );
 }
